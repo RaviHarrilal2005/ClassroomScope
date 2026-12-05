@@ -128,11 +128,8 @@ class SupabaseRunStore(RunStore):
         url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_KEY")
         if not url or not key:
             raise RuntimeError("Set SUPABASE_URL and SUPABASE_KEY to use SupabaseRunStore")
-        try:
-            from supabase import create_client  # imported here so the app runs without it
-        except ImportError as exc:
-            raise RuntimeError("SupabaseRunStore needs the client library: pip install supabase") from exc
-        return cls(create_client(url, key))
+        from agents.supabase_client import make_client
+        return cls(make_client(url, key))
 
     # --- runs -------------------------------------------------------------
     def create_run(self, trigger_type: str) -> RunRecord:

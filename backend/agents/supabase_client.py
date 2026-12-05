@@ -92,13 +92,27 @@ def get_client() -> Any:
                 "the secret key for pipeline runs."
             )
 
-        try:
-            from supabase import create_client
-        except ImportError as exc:
-            raise RuntimeError("The agents need the Supabase client: pip install supabase") from exc
-
-        _client = create_client(url, key)
+        _client = make_client(url, key)
         return _client
+
+
+def make_client(url: str, key: str) -> Any:
+    """A Supabase client over HTTP/1.1. Every long-lived client goes through here.
+
+    Not the library's default HTTP/2: the dashboard's request threads and
+    the pipeline thread share clients, and on Windows a shared HTTP/2
+    connection fails with ReadError [WinError 10035].
+    """
+    try:
+        import httpx
+        from supabase import create_client
+        from supabase.lib.client_options import SyncClientOptions
+    except ImportError as exc:
+        raise RuntimeError("The Supabase client is not installed: pip install supabase") from exc
+
+    # 120 s is the library's own default timeout.
+    http = httpx.Client(timeout=120, follow_redirects=True)
+    return create_client(url, key, options=SyncClientOptions(httpx_client=http))
 
 
 def reset() -> None:

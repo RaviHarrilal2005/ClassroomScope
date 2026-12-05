@@ -5,6 +5,8 @@ at every stage (see [Pipeline coordinator](#pipeline-coordinator) below).
 What remains, and how to check each part, is in
 [NEXT_STEPS.md](NEXT_STEPS.md); the known shortcuts are in the MVP table.
 
+Showcase demo script: [docs/showcase-demo.md](docs/showcase-demo.md)
+
 ## What's working right now
 
 - Flask backend (`backend/app.py`) serving the dashboard:

@@ -174,5 +174,5 @@ def test_a_rejected_stage_row_fails_the_run_instead_of_leaving_it_running(make_c
 
     run = store.list_runs()[0]
     assert run.status == RunStatus.FAILED
-    assert "stage rows" in run.notes and "check constraint" in run.notes
+    assert run.notes and "stage rows" in run.notes and "check constraint" in run.notes
     assert all(s.status == StageStatus.SKIPPED for s in store.list_stages(run.id))
