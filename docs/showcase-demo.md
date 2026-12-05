@@ -27,9 +27,9 @@ the day before if possible.
    Without the Trussed keys, stance and classification fall back or stub,
    and live collection fails up front. Do not show the file on screen.
 3. From `backend/`, run `pip install -r requirements.txt` if the environment
-   is new, then `python app.py`. Wait for this line in the output:
-   `Registry: saved topic model found, using the topic agent`.
-   If the output says `is a Git LFS pointer, not the model`, go back to step 1.
+   is new, then `python app.py`. No success line prints. If the output says
+   `is a Git LFS pointer, not the model`, go back to step 1. After the
+   warm-up run (step 6), check that the topic row has no grey **stub** tag.
 4. From `frontend/`, run `npm install` if the environment is new, then
    `npm run dev`.
 5. Open http://localhost:5173. The dashboard should show real article
@@ -37,8 +37,9 @@ the day before if possible.
 6. Warm up RoBERTa beforehand. The first sentiment run on a machine
    downloads the model (over 1 GB) and is slow. In the Pipeline runs tab,
    click **Run on 5 stored articles** once, and wait for the run to finish
-   (ideally with status `completed`). This writes to the shared database, so
-   do it before the day, not on stage.
+   (ideally with status `completed`). This writes to the shared database, as
+   the run in section 2 step 9 will. Do the warm-up the day before so the
+   model download doesn't happen on stage.
 7. Do not click **Start a run** during the showcase. It fetches new news,
    and if nothing relevant is found every later stage is skipped.
 8. Prepare a backup. Set one filter (for example Stakeholder), copy the
@@ -67,6 +68,7 @@ Start on the **Dashboard** tab with the page already loaded.
    **Search articles and comments** and click **Search**. Scroll to the
    **Comments** section.
    Say: "We can search the article text and the reader comments together."
+   Then click **Clear filters**.
 
 4. **Top topics (Esmeralda, about 1 min).** Point at **Top topics**.
    Say: "Each article gets a topic from a saved topic model. The card also
@@ -85,7 +87,7 @@ Start on the **Dashboard** tab with the page already loaded.
 
 7. **Breakdowns (Ravi, about 1 min).** Scroll to **Sentiment by month** (or
    **Sentiment by quarter** when the span is long), then **Sentiment by
-   stakeholder** and **Sentiment by topic**. Hover one month or topic.
+   stakeholder** and **Sentiment by topic**. Hover one month.
    Say: "Each bar is the share of that group's articles that are negative,
    neutral or positive. The headline names the most negative group only when
    there are enough articles to say it."
@@ -102,7 +104,10 @@ Start on the **Dashboard** tab with the page already loaded.
    Say (Juan): "This run reuses five articles we already have, so it fetches
    nothing new. Collection is the first stage; I will come back to
    classification, which labels each article's stakeholder and source type."
-   Then, as each stage's status changes, the owner says one sentence:
+   Say the lines in order while the run goes. The five analysis stages run
+   at the same time, so don't wait for each one:
+   - Juan: "Classification labels each article's stakeholder and source type
+     with the LLM, with a keyword scorer as fallback."
    - MDalien or vmarkkk: "Security screens every article and reader comment
      before any analysis; if screening fails, analysis is skipped."
    - Esmeralda: "Topic uses a saved model. If its file is missing, this stage
@@ -125,7 +130,9 @@ dashboard. Say: "The run is still finishing; the stage table shows where it is."
 
 **A run stays at `running`.** Runs live inside the server process, so do not
 restart `python app.py` during the show: a restart leaves the run stuck, and
-a stuck run blocks the next one. If the stage table has not moved by the time
+a stuck run blocks the next one. Don't edit files, `git pull` or switch
+branches in the repo while it runs. Debug mode reloads on any change, which
+is a restart. If the stage table has not moved by the time
 you need the run, switch to the backup (the filtered-view URL and the
 screenshot). Tell Ravi afterwards, who can close the run in the database, as
 run #66 was closed by hand.
@@ -141,12 +148,12 @@ Check the `python app.py` window. A page started with `run_dev_server.py`
 shows no articles by design.
 
 **Topic shows as a stub.** The Pipeline runs tab marks the Topic stage with a
-grey **stub** tag, and the Top topics card has nothing to show or gives the
-reason it has no topics. The backend log will say `is a Git LFS pointer, not
-the model` if the model file is missing. Fix: `git lfs pull`, then restart
-`python app.py` between runs (not during the talk). Otherwise, say plainly that
-topics are not available on this machine, and show the Top topics card from
-the screenshot.
+grey **stub** tag. The Top topics card still works, because it reads topics
+already in the database. Only new runs on this machine skip topic. The backend
+log will say `is a Git LFS pointer, not the model` if the model file is
+missing. Fix: `git lfs pull`, then restart `python app.py` between runs (not
+during the talk). Otherwise, say plainly that new topics are not available on
+this machine.
 
 **The page does not load.** Use the backup URL. If that also fails, show the
 screenshot of the dashboard and the completed run.
@@ -186,9 +193,10 @@ a fixed cut-off, not a significance test. At 20 articles, one article still
 moves a share by about 5 points.
 
 **Does this cover every outlet?**
-No. Articles come from NewsAPI, GNews and eight RSS feeds. Reader comments
-exist only for sources that publish them, so "How readers react" covers a
-narrower slice of the coverage than the other charts.
+No. Articles come from NewsAPI, GNews, eight RSS feeds and The Guardian,
+which is fetched by a separate script. Reader comments come only from The
+Guardian, so "How readers react" covers a narrower slice of the coverage
+than the other charts.
 
 **Can we export more than the table?**
 Export CSV gives the article list with the columns on screen. It does not

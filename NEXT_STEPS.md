@@ -14,8 +14,9 @@ you pull, or run `git lfs pull` afterwards. Without it you get a tiny
 placeholder file instead of the model, topic quietly stays a stub, and
 the backend log says `is a Git LFS pointer, not the model`.
 
-To check it worked: start `python app.py` from `backend/` and look for
-`saved topic model found, using the topic agent` in the output.
+To check it worked: start `python app.py` from `backend/`; the output must
+not say `is a Git LFS pointer, not the model`, and after a run the topic stage
+on the Pipeline runs tab has no grey stub tag.
 
 ## First, how a run works
 
