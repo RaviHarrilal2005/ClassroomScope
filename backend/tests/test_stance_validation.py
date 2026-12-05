@@ -6,7 +6,7 @@ import pytest
 from agents.stance import validation as kit
 
 
-def article(id, stance="favor", content="Schools  are\nadopting AI tutors."):
+def article(id, stance: str | None = "favor", content="Schools  are\nadopting AI tutors."):
     return {"id": id, "title": f"Article {id}", "source": "Src", "url": f"https://x/{id}",
             "clean_content": content, "stance": stance}
 
