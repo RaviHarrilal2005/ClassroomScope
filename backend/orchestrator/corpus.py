@@ -324,7 +324,7 @@ def from_env() -> Tuple[Callable[[], Corpus], CommentSearch]:
     url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_KEY")
     if not url or not key:
         return (lambda: unavailable(NOT_CONFIGURED)), (lambda articles, q: comments_unavailable(NOT_CONFIGURED))
-    from supabase import create_client  # imported here so the app runs without it
+    from agents.supabase_client import make_client  # imports supabase lazily, so the app runs without it
 
-    client = create_client(url, key)
+    client = make_client(url, key)
     return reader(client), (lambda articles, q: search_comments(client, articles, q))
