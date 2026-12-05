@@ -93,11 +93,18 @@ def get_client() -> Any:
             )
 
         try:
+            import httpx
             from supabase import create_client
+            from supabase.lib.client_options import SyncClientOptions
         except ImportError as exc:
             raise RuntimeError("The agents need the Supabase client: pip install supabase") from exc
 
-        _client = create_client(url, key)
+        # HTTP/1.1, not the library's default HTTP/2: dashboard requests and a
+        # pipeline run share this client across threads, and on Windows a
+        # shared HTTP/2 connection fails with ReadError [WinError 10035].
+        # 120 s is the library's own default timeout.
+        http = httpx.Client(timeout=120, follow_redirects=True)
+        _client = create_client(url, key, options=SyncClientOptions(httpx_client=http))
         return _client
 
 
